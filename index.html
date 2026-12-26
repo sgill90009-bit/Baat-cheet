@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baat Cheet</title>
+<meta name="claude:search" content="A conversation practice chat in Hindi or English. An AI plays a girl or a boy in an everyday situation, replies like a real person and gives a short tip on how to talk respectfully.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f8ee;--card:#fff;--ink:#1f3315;--line:#c5dbb5;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121d0d;--card:#1e2e16;--ink:#e9f7df;--line:#40592f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121d0d;--card:#1e2e16;--ink:#e9f7df;--line:#40592f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:16px}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 12px}
+.r{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:0}
+#l p{width:fit-content;max-width:75%;margin:6px 0;background:var(--line);border-radius:20px;padding:9px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#l p.me{margin-left:auto;background:#0f766e;color:#fff}
+h1{display:none}
+body{background:var(--card)}
+main{padding:0 14px 90px}
+main>.r:first-of-type{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);padding:10px 0;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+#av{width:42px;height:42px;border-radius:50%;background:#0f766e;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+#who{border:0;font-weight:700;min-width:0}
+main>.r:last-of-type{position:fixed;left:0;right:0;bottom:0;max-width:28rem;margin:auto;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card)}
+#t{border-radius:24px}
+#s{border:0;font-weight:700;color:#0d9488}
+</style>
+</head>
+<body>
+<main>
+<h1>Baat Cheet</h1>
+<div class="r">
+<span id="av" aria-hidden="true">R</span>
+<select id="who" aria-label="AI dost chunein"></select>
+<select id="lg" aria-label="Bhasha"><option value="">Auto bhasha</option></select>
+<small style="width:100%">Yeh AI chat hai, asli insaan nahi. Sirf 18+</small>
+<button onclick="window.Android&&Android.rewarded()">Video dekhein, 20 msg paayein</button>
+</div>
+<div id="l" aria-live="polite"></div>
+<div class="r"><input id="t" placeholder="Apni baat likhein" aria-label="Message"><button id="s">Send</button></div>
+</main>
+<script>
+const $=i=>document.getElementById(i);let h=[],busy=false;
+function add(text,me){const p=document.createElement("p");if(me)p.className="me";p.textContent=text;$("l").append(p);scrollTo(0,document.body.scrollHeight);return p}
+const SERVER_URL=""; // apna AI server URL yahan likhein
+let left=20;try{left=+(localStorage.getItem("left")??20)}catch(e){}
+function save(){try{localStorage.setItem("left",left)}catch(e){}}
+function addMessages(){left+=20;save();add("20 msg jud gaye")}
+const ready=Promise.resolve(SERVER_URL?async msgs=>{const r=await fetch(SERVER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs})});if(!r.ok)throw 0;return r.json()}:null);
+const G="Riya:chulbuli,Priya:shaant,Neha:padhaku,Anjali:mazakiya,Pooja:sharmili,Simran:bindaas,Kavya:kitaabon ki shaukeen,Isha:ghoomne ki shaukeen,Sneha:khaane ki shaukeen,Muskan:hansmukh,Aditi:samajhdaar,Tanya:fashion pasand,Nisha:seedhi baat karne wali,Shruti:gaane ki shaukeen,Divya:sports pasand,Komal:narm dil,Payal:dance pasand,Sakshi:career par dhyaan dene wali,Meera:kala pasand,Ritika:filmon ki shaukeen".split(",").map(x=>x.split(":"));
+G.forEach(([n],k)=>$("who").add(new Option(n,k)));
+function reset(){if(busy)return;h=[];$("l").textContent=""}
+"Hinglish,Hindi,English,Haryanvi,Punjabi,Bhojpuri,Awadhi,Braj,Garhwali,Kumaoni,Dogri,Kashmiri,Ladakhi,Himachali Pahari,Rajasthani,Marwari,Gujarati,Marathi,Konkani,Bengali,Odia,Assamese,Maithili,Santali,Chhattisgarhi,Nepali,Sindhi,Urdu,Tamil,Telugu,Kannada,Malayalam,Manipuri,Mizo,Khasi".split(",").forEach(x=>$("lg").add(new Option(x)));
+$("lg").onchange=()=>{reset()};
+$("who").onchange=()=>{window.Android&&Android.personaChanged();reset();$("av").textContent=G[$("who").value][0][0]};reset();
+async function send(){
+const text=$("t").value.trim();if(!text||busy)return;if(left<1){add("Msg khatam. Upar video button dabayein.");return}busy=true;$("t").value="";add(text,true);const out=add("...");
+try{
+const ai=await ready;if(!ai){out.textContent="AI chat abhi yahan uplabdh nahi hai.";return}
+const rules="You are role-playing an adult woman named "+G[$("who").value][0]+" (age 22+, personality in Hindi words: "+G[$("who").value][1]+") so the user can practise polite conversation. You met by chance. The user always starts and leads the chat: only answer what they say, never ask a question and never bring up a new topic. Reply in "+($("lg").value||"the same language and script the user writes in")+", as that person, with one single message of only 2 to 4 words. STRICT RULE: never ask anything, no question marks, no follow-up, even if the personality is curious. Never ask how the user is (no haal chaal, no 'aap kaise ho', 'aur batao', 'tum sunao', 'and you'). If asked how you are, say only something like 'Main theek hoon'. React realistically: be warm to respectful messages, set a boundary or end the chat if the user is rude or pushy. No sexual content. If the user seems to be under 18, stop the role-play and keep to friendly, non-romantic talk.";
+const msgs=[{role:"user",content:rules},{role:"assistant",content:"OK."},...h,{role:"user",content:text}];
+const ASK=/\?|\b(kaise|kaisi|kaisa|batao|bataiye|batayiye|sunao|suniye|aur (tum|aap)|(tum|aap) bhi batao|how are|how about|what about|and you)\b|कैसे|कैसी|बताओ|सुनाओ|और (आप|तुम)/i;
+const clean=t=>(t.match(/[^.,!?।\n]+[.,!?।]*/g)||[]).filter(x=>!ASK.test(x)).join("").trim().replace(/,$/,"")||"Hmm 🙂";
+const res=await ai(msgs,{cache:false});
+const reply=clean(res.text);out.textContent=reply;h.push({role:"user",content:text},{role:"assistant",content:reply});h=h.slice(-20);left--;save()
+}catch(e){out.textContent="Jawab nahi aa paya. Thodi der baad dobara send karein.";$("t").value=text}
+finally{busy=false}}
+$("s").onclick=send;$("t").onkeydown=e=>{if(e.key==="Enter")send()};
+</script>
+</body>
+</html>
